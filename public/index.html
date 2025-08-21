@@ -1,0 +1,95 @@
+<!-- Practice part: -->
+<!-- 1. Message wala -->
+<!-- <!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Message wala</title>
+  </head>
+  <body>
+    <div>
+      <div id="">
+        <input type="text" placeholder="Type your message here..." id="message-input">
+        <button id="send-btn">Send Message</button>
+      </div>
+      <div>
+        <ul id="message-container">
+          <li>By default: Hello</li>
+        </ul>
+      </div>
+    </div>
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+      const socket = io();
+      const messageInput = document.getElementById('message-input');
+      const submitBtn = document.getElementById('send-btn')
+      const messageContainer = document.getElementById('message-container')
+      
+      submitBtn.addEventListener('click',()=>{
+        const msg = messageInput.value;
+        socket.emit('message',msg)
+        messageInput.value = ''
+      })
+
+      socket.on('server-msg',(msg)=>{
+        const li = document.createElement('li')
+        li.innerHTML = msg;
+        messageContainer.appendChild(li) 
+      })
+
+    </script>
+  </body>
+</html> -->
+
+<!-- Checkbox wala -->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Checkbox</title>
+  </head>
+  <body>
+    <div id="check-box"></div>
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+      const socket = io();
+      const checkBox = document.getElementById("check-box");
+      const checkBoxInput = new Array(10000).fill(0);
+
+      checkBoxInput.forEach((checkbox, i) => {
+        const input = document.createElement("input");
+        input.setAttribute("type", "checkbox");
+        input.id = `index-${i}`;
+        input.addEventListener("change", (e) => {
+          socket.emit("checkbox-update", { index: i, value: input.checked });
+        });
+        checkBox.append(input);
+      });
+
+      async function stateUpdate() {
+        const res = await fetch("state", {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        });
+        const _json = await res.json();
+        if (_json.state) {
+          _json.state.forEach((e, index) => {
+            const elem = document.getElementById(`index-${index}`);
+            elem.checked = e;
+          });
+        }
+      }
+
+      socket.on("checkbox-update", ({ index, value }) => {
+        const e = document.getElementById(`index-${index}`);
+        if (e) {
+          e.checked = value;
+        }
+      });
+      stateUpdate()
+    </script>
+  </body>
+</html>
